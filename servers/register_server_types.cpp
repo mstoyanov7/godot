@@ -60,6 +60,7 @@
 #include "display/native_menu.h"
 #include "display_server.h"
 #include "display_server_embedded.h"
+#include "platform/linuxbsd/egl_pbuffer/display_server_egl_offscreen.h"
 #include "movie_writer/movie_writer.h"
 #include "movie_writer/movie_writer_mjpeg.h"
 #include "movie_writer/movie_writer_pngwav.h"
@@ -150,6 +151,7 @@ void register_core_server_types() {
 	OS::get_singleton()->benchmark_begin_measure("Servers", "Register Core Extensions");
 	GDREGISTER_ABSTRACT_CLASS(DisplayServer);
 	GDREGISTER_ABSTRACT_CLASS(DisplayServerEmbedded);
+	GDREGISTER_ABSTRACT_CLASS(DisplayServerEGLOffscreen);
 	OS::get_singleton()->benchmark_end_measure("Servers", "Register Core Extensions");
 }
 

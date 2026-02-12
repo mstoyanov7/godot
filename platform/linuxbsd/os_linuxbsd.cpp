@@ -66,6 +66,8 @@
 #include <sys/sysctl.h>
 #endif
 
+#include "platform/linuxbsd/egl_pbuffer/display_server_egl_offscreen.h"
+
 void OS_LinuxBSD::alert(const String &p_alert, const String &p_title) {
 	const char *message_programs[] = { "zenity", "kdialog", "Xdialog", "xmessage" };
 
@@ -1198,6 +1200,10 @@ OS_LinuxBSD::OS_LinuxBSD() {
 #ifdef WAYLAND_ENABLED
 	DisplayServerWayland::register_wayland_driver();
 #endif
+
+#ifdef GLES3_ENABLED
+	DisplayServerEGLOffscreen::register_egloffscreen_driver();
+#endif	
 
 #ifdef FONTCONFIG_ENABLED
 #ifdef SOWRAP_ENABLED

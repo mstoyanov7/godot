@@ -1,0 +1,9 @@
+
+# platform/linuxbsd/egl_pbuffer/SCsub
+Import("env")
+# Collect only the files this subdir contributes.
+sources = []
+sources += Glob("display_server_egl_offscreen.cpp")
+sources += Glob("egl_manager_offscreen.cpp")
+# Return the list to the caller SCsub, which will do: common_linuxbsd += SConscript(...)
+Return("sources")

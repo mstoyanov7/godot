@@ -67,6 +67,9 @@ class DisplayServerEGLOffscreen : public DisplayServer {
 	HashMap<WindowID, Callable> input_text_callbacks;
 
 	float content_scale = 1.0f;
+	Point2i last_mouse_position;
+	BitField<MouseButtonMask> mouse_button_state;
+	MouseMode mouse_mode = MOUSE_MODE_VISIBLE;
 
 	WindowID window_id_counter = MAIN_WINDOW_ID;
 
@@ -128,6 +131,15 @@ public:
 
 	virtual bool has_feature(Feature p_feature) const override;
 	virtual String get_name() const override;
+
+	// MARK: Mouse
+	void mouse_button(int p_x, int p_y, int p_button, bool p_pressed, int p_button_mask, DisplayServer::WindowID p_window = MAIN_WINDOW_ID);
+	void mouse_motion(int p_x, int p_y, int p_rel_x, int p_rel_y, int p_button_mask, DisplayServer::WindowID p_window = MAIN_WINDOW_ID);
+	virtual void mouse_set_mode(MouseMode p_mode) override;
+	virtual MouseMode mouse_get_mode() const override;
+	virtual void warp_mouse(const Point2i &p_position) override;
+	virtual Point2i mouse_get_position() const override;
+	virtual BitField<MouseButtonMask> mouse_get_button_state() const override;
 
 	// GL/EGL hooks
 	virtual void swap_buffers() override;

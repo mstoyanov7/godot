@@ -50,6 +50,8 @@ void DisplayServerEGLOffscreen::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("touch_drag", "idx", "prev_x", "prev_y", "x", "y", "pressure", "tilt", "window"), &DisplayServerEGLOffscreen::touch_drag);
 	ClassDB::bind_method(D_METHOD("touches_canceled", "idx", "window"), &DisplayServerEGLOffscreen::touches_canceled);
 	ClassDB::bind_method(D_METHOD("key", "key", "char", "unshifted", "physical", "modifiers", "pressed", "window"), &DisplayServerEGLOffscreen::key, DEFVAL(MAIN_WINDOW_ID));
+	ClassDB::bind_method(D_METHOD("mouse_button", "x", "y", "button", "pressed", "button_mask", "window"), &DisplayServerEGLOffscreen::mouse_button, DEFVAL(MAIN_WINDOW_ID));
+	ClassDB::bind_method(D_METHOD("mouse_motion", "x", "y", "rel_x", "rel_y", "button_mask", "window"), &DisplayServerEGLOffscreen::mouse_motion, DEFVAL(MAIN_WINDOW_ID));
 }
 
 DisplayServerEGLOffscreen::DisplayServerEGLOffscreen(const String &p_rendering_driver, WindowMode p_mode, DisplayServer::VSyncMode p_vsync_mode, uint32_t p_flags, const Vector2i *p_position, const Vector2i &p_resolution, int p_screen, Context p_context, Error &r_error) {
@@ -259,6 +261,53 @@ void DisplayServerEGLOffscreen::key(Key p_key, char32_t p_char, Key p_unshifted,
 	perform_event(ev);
 }
 
+void DisplayServerEGLOffscreen::mouse_button(int p_x, int p_y, int p_button, bool p_pressed, int p_button_mask, DisplayServer::WindowID p_window) {
+	last_mouse_position = Point2i(p_x, p_y);
+	mouse_button_state = p_button_mask;
+	Ref<InputEventMouseButton> ev;
+	ev.instantiate();
+	ev->set_window_id(p_window);
+	ev->set_position(Vector2(p_x, p_y));
+	ev->set_global_position(Vector2(p_x, p_y));
+	ev->set_button_index((MouseButton)p_button);
+	ev->set_pressed(p_pressed);
+	ev->set_button_mask(p_button_mask);
+	perform_event(ev);
+}
+
+void DisplayServerEGLOffscreen::mouse_motion(int p_x, int p_y, int p_rel_x, int p_rel_y, int p_button_mask, DisplayServer::WindowID p_window) {
+	last_mouse_position = Point2i(p_x, p_y);
+	mouse_button_state = p_button_mask;
+	Ref<InputEventMouseMotion> ev;
+	ev.instantiate();
+	ev->set_window_id(p_window);
+	ev->set_position(Vector2(p_x, p_y));
+	ev->set_global_position(Vector2(p_x, p_y));
+	ev->set_relative(Vector2(p_rel_x, p_rel_y));
+	ev->set_button_mask(p_button_mask);
+	perform_event(ev);
+}
+
+void DisplayServerEGLOffscreen::mouse_set_mode(MouseMode p_mode) {
+	mouse_mode = p_mode;
+}
+
+DisplayServer::MouseMode DisplayServerEGLOffscreen::mouse_get_mode() const {
+	return mouse_mode;
+}
+
+void DisplayServerEGLOffscreen::warp_mouse(const Point2i &p_position) {
+	last_mouse_position = p_position;
+}
+
+Point2i DisplayServerEGLOffscreen::mouse_get_position() const {
+	return last_mouse_position;
+}
+
+BitField<MouseButtonMask> DisplayServerEGLOffscreen::mouse_get_button_state() const {
+	return mouse_button_state;
+}
+
 // MARK: -
 
 bool DisplayServerEGLOffscreen::has_feature(Feature p_feature) const {
@@ -268,6 +317,8 @@ bool DisplayServerEGLOffscreen::has_feature(Feature p_feature) const {
 			return (native_menu && native_menu->has_feature(NativeMenu::FEATURE_GLOBAL_MENU));
 		} break;
 #endif
+		case FEATURE_MOUSE:
+			return true;
 		// case FEATURE_CURSOR_SHAPE:
 		// case FEATURE_CUSTOM_CURSOR_SHAPE:
 		// case FEATURE_HIDPI:
